@@ -39,17 +39,10 @@ def csv_to_list(file_path):
     Returns:
         List of dictionaries with task_id, input, GT and output fields
     """
-    df = pd.read_csv(file_path)
-    data_list = []
-    for index, row in df.iterrows():
-        data_dict = {
-            'task_id': row[0],
-            'input': row[1],
-            'GT': row[2],
-            'output': row[3]
-        }
-        data_list.append(data_dict)
-    return data_list
+    # Keep numeric labels, literal "NA" and empty predictions as text.
+    df = pd.read_csv(file_path, dtype=str, keep_default_na=False)
+    return [dict(zip(('task_id', 'input', 'GT', 'output'), row))
+            for row in df.itertuples(index=False, name=None)]
 
 def cal_similarity(response_rationale, gt_rationale, lang='en', metric='BLEU'):
     """
